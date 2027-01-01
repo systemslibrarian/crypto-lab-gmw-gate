@@ -228,4 +228,92 @@ test.describe('displayed claims', () => {
     await expect(out.locator('.negative-claim')).toHaveCount(0);
     await expect(out.locator('#li-checks [data-ok="false"]')).toHaveCount(1);
   });
+
+  // ── Review 2027-01-01 ──────────────────────────────────────────────────────
+  test('review G1: the views exhibit says a rerun is a coupled witness, not the proof, and labels every input compatible or ruled out, as this file computes', async ({ page }) => {
+    await boot(page, 'dark');
+    await openTab(page, /What each party sees/);
+    const scope = page.locator('#vw-scope');
+    await expect(scope).toBeVisible();
+    await expect(scope).toContainText('A witness, not the proof.');
+    await expect(scope).toContainText('one coupled example execution');
+    await expect(scope).toContainText('about distributions over all the coins');
+    await expect(scope).toContainText('indistinguishable to him only if computational Diffie–Hellman is hard');
+    await expect(page.locator('#panel-views .panel-intro')).not.toContainText('the way a proof does it');
+    type Data = { viewer: 'A' | 'B'; a: number; b: number; gates: Gate[]; outputs: string[] };
+    const out = (d: Data, a: number, b: number): number => { const v = evaluate(d.gates, a, b); return d.outputs.reduce((acc, w, i) => acc | (v.get(w)! << i), 0); };
+    for (const viewer of ['A', 'B'] as const) {
+      if (viewer === 'B') { await page.locator('#vw-viewer').selectOption('B'); await page.locator('#vw-run').click(); }
+      await expect.poll(async () => (await raw<Data>(page, 'vw-raw')).viewer).toBe(viewer);
+      const d = await raw<Data>(page, 'vw-raw');
+      const want = out(d, d.a, d.b);
+      for (let alt = 0; alt < 16; alt++) {
+        const compatible = (viewer === 'A' ? out(d, d.a, alt) : out(d, alt, d.b)) === want;
+        const row = page.locator(`#vw-table tr[data-alt="${alt}"]`);
+        await expect(row.locator('[data-status]'), `${viewer} ${alt}`).toHaveAttribute('data-status', compatible ? 'compatible' : 'ruled-out');
+        await expect(row.locator('[data-status]')).toHaveText(compatible ? '◆ Output-compatible: coupled rerun' : '○ Ruled out by the output');
+        if (!compatible) await expect(row).toHaveClass(/row-ruled-out/);
+      }
+    }
+  });
+
+  test('review G2: flow and round are defined beside the cost table; the MAC comparison is marked as dealer-based with a 2⁻⁶⁴ authentication error, not a full actively secure protocol', async ({ page }) => {
+    await boot(page, 'dark');
+    await openTab(page, /Beaver triples/);
+    const terms = page.locator('#bv-terms');
+    await expect(terms).toBeVisible();
+    await expect(terms).toContainText('every message that can be sent at once, in one direction or both');
+    await expect(terms).toContainText('A Beaver opening, where both parties send their d and e at the same time, is one flow');
+    await expect(terms).toContainText('a round trip (two flows)');
+    await expect(terms).toContainText('one simultaneous exchange (one flow)');
+    // The definition matches the transcript: a Beaver opening's two messages share a flow (this file's own check of the raw counts).
+    type Data = { rows: { circuit: string; mode: string; depth: number; flowsOnline: number }[] };
+    const d = await raw<Data>(page, 'bv-raw');
+    for (const r of d.rows.filter((x) => x.mode === 'beaver')) expect(r.flowsOnline).toBe(r.depth + 2);
+    await openTab(page, /A party that lies/);
+    const mac = page.locator('#li-mac-scope');
+    await expect(mac).toBeVisible();
+    await expect(mac).toContainText('not a full actively secure protocol');
+    await expect(mac).toContainText('trusted dealer');
+    await expect(mac).toContainText('finite authentication error');
+    await expect(mac).toContainText('2⁻⁶⁴');
+    await expect(page.locator('#li-protocol option[value="mac"]')).toHaveText('Comparison, not a full actively secure protocol: MAC on every share, trusted dealer');
+    await expect(page.locator('#panel-lies')).not.toContainText('that Bob cannot forge');
+  });
+
+  test('review G3: a one-XOR, one-AND worked example comes before the full table, re-derived from the published shares; plain and protocol evidence are labelled apart', async ({ page }) => {
+    await boot(page, 'dark');
+    type Data = { gates: Gate[]; a: number; b: number; wires: { id: string; alice: number; bob: number }[] };
+    for (const circuit of ['gt4', 'add4', 'eq4']) {
+      if (circuit !== 'gt4') { await page.locator('#wr-circuit').selectOption(circuit); await page.locator('#wr-run').click(); }
+      await expect(page.locator('#wr-out .verdict[data-verdict="recombine"]')).toBeVisible();
+      const d = await raw<Data>(page, 'wr-raw');
+      const plain = evaluate(d.gates, d.a, d.b);
+      const share = new Map(d.wires.map((w) => [w.id, w]));
+      for (const op of ['XOR', 'AND'] as const) {
+        const g = d.gates.find((x) => x.op === op)!;
+        const p = page.locator(`#wr-worked [data-worked="${op.toLowerCase()}"]`);
+        await expect(p).toHaveAttribute('data-wire', g.id);
+        await expect(p).toHaveAttribute('data-ok', 'true');
+        const [i0, i1] = g.in;
+        const w = share.get(g.id)!;
+        expect(w.alice ^ w.bob).toBe(plain.get(g.id));
+        await expect(p).toContainText(`Recombined: ${w.alice} ⊕ ${w.bob} = ${w.alice ^ w.bob}`);
+        if (op === 'XOR') {
+          expect(w.alice).toBe(share.get(i0)!.alice ^ share.get(i1)!.alice);
+          await expect(p).toContainText(`${share.get(i0)!.alice} ⊕ ${share.get(i1)!.alice} = ${w.alice}; Bob his, ${share.get(i0)!.bob} ⊕ ${share.get(i1)!.bob} = ${w.bob}`);
+          await expect(p).toContainText(`in the clear ${plain.get(i0)} ⊕ ${plain.get(i1)} = ${plain.get(g.id)} ✓`);
+        } else {
+          await expect(p).toContainText(`in the clear ${plain.get(i0)} ∧ ${plain.get(i1)} = ${plain.get(g.id)} ✓`);
+        }
+      }
+      const before = await page.evaluate(() => {
+        const a = document.getElementById('wr-worked'), b = document.getElementById('wr-table');
+        return !!a && !!b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+      });
+      expect(before).toBe(true);
+    }
+    await expect(page.locator('#wr-evidence')).toContainText('Plain evaluation: each circuit equals integer arithmetic on all 256 input pairs.');
+    await expect(page.locator('#wr-evidence')).toContainText('a sample of 48 input pairs per circuit');
+  });
 });

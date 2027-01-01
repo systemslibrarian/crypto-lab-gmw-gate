@@ -33,7 +33,12 @@ export function renderBeaverPanel(root: HTMLElement): void {
       agree
         ? verdict('pass', 'SAME ANSWERS, DIFFERENT COSTS — both methods give every circuit’s true output. By OT each AND layer costs two flows while the inputs are live; with triples it costs one, and every OT moves before the inputs exist.')
         : verdict('fail', 'THE TWO METHODS DISAGREE.'),
-      h('p', { class: 'help' }, 'A flow is a batch of messages that can all be sent at once; a round trip is two. The counts come from the transcripts of the runs above: each message is placed one flow after the latest message it depends on. With AND depth d, the OT method takes 2d + 2 flows — inputs, then a choice and an answer per layer, then the outputs — and Beaver’s takes d + 2 once the triples are ready.'),
+      h('dl', { class: 'msg-fields', id: 'bv-terms' },
+        h('dt', {}, 'Flow'), h('dd', {}, 'One step of the transcript: every message that can be sent at once, in one direction or both. A message goes one flow after the latest message it depends on. A Beaver opening, where both parties send their d and e at the same time, is one flow; an OT, a choice one way and then an answer the other, is two.'),
+        h('dt', {}, 'Round'), h('dd', {}, 'Not counted in the table, because the word is used two ways: a round trip (two flows), or, as in Beaver’s “one round of open communication”, one simultaneous exchange (one flow). Read any round count with its definition.'),
+        h('dt', {}, 'AND depth'), h('dd', {}, 'The most AND gates on any path from an input to an output. Each AND layer waits for the one before.'),
+      ),
+      h('p', { class: 'help' }, 'The counts come from the transcripts of the runs above. With AND depth d, the OT method takes 2d + 2 flows — inputs, then a choice and an answer per layer, then the outputs — and Beaver’s takes d + 2 once the triples are ready.'),
       h('h3', {}, 'One Beaver multiplication, opened up'),
       h('p', {}, `The adder’s first AND gate, ${t.gate}: x = ${t.x} and y = ${t.yv}. The triple was made before the inputs existed: u = ${t.uA} ⊕ ${t.uB}, v = ${t.vA} ⊕ ${t.vB}, w = ${t.wA} ⊕ ${t.wB}, and w = u ∧ v (${t.wA ^ t.wB} = ${(t.uA ^ t.uB) & (t.vA ^ t.vB)}).`),
       h('p', { class: 'eq-derivation', id: 'bv-formula' }, `Both open d = x ⊕ u = ${t.d} and e = y ⊕ v = ${t.e}. Then z = w ⊕ (d ∧ v) ⊕ (e ∧ u) ⊕ (d ∧ e): Alice’s share ${t.zA}, Bob’s ${t.zB}, together ${t.zA ^ t.zB} = x ∧ y = ${t.x & t.yv} ${((t.zA ^ t.zB) === (t.x & t.yv)) ? '✓' : '✕'}.`),

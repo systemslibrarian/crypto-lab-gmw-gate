@@ -1,6 +1,6 @@
 import { CIRCUITS, parseNibble, plainOutput, type CircuitId, type PartyId } from '../gmw/circuit';
 import { twoWorlds, type ViewsRun } from '../gmw/views';
-import { control, h, numberInput, panelIntro, rawData, select, selectWrap, threatModel, verdict } from './dom';
+import { control, h, note, numberInput, panelIntro, rawData, select, selectWrap, threatModel, verdict } from './dom';
 import { circuitSelect, outputWords, short } from './fmt';
 
 const KIND_WORDS: Record<string, string> = {
@@ -26,17 +26,20 @@ export function renderViewsPanel(root: HTMLElement): void {
       h('div', { class: 'table-wrap', role: 'region', 'aria-label': `${me}’s view under each input of ${them}’s`, tabindex: '0' },
         h('table', { class: 'compare-table', id: 'vw-table' },
           h('caption', { class: 'sr-caption' }, `For each of the 16 inputs ${them} might hold: the output, and whether a rerun gives ${me} the same messages`),
-          h('thead', {}, h('tr', {}, ...[`${them}’s input`, 'Output', `${me}’s view in a rerun`].map((t) => h('th', { scope: 'col' }, t)))),
+          h('thead', {}, h('tr', {}, ...[`${them}’s input`, 'Output', 'Status', `${me}’s view in a rerun`].map((t) => h('th', { scope: 'col' }, t)))),
           h('tbody', {}, ...r.rows.map((x) => {
             const out2 = r.viewer === 'A' ? plainOutput(c, r.a, x.alt) : plainOutput(c, x.alt, r.b);
             const actual = x.alt === (r.viewer === 'A' ? r.b : r.a);
             let cell: string;
-            if (!x.sameOutput) cell = '— a different output, which the view contains anyway';
+            if (!x.sameOutput) cell = '— not rerun: the output already rules this input out, and the view contains the output';
             else if (x.identical) cell = `✓ identical: all ${x.messages} messages, byte for byte${actual ? ' (the real input)' : ''}`;
             else if (x.differing === x.unopenedDiffs) cell = `✓ identical in everything ${me} can open; ${x.unopenedDiffs} OT table${x.unopenedDiffs === 1 ? '' : 's'} differ only in entries ${me} cannot decrypt`;
             else cell = `✕ ${x.differing} messages differ`;
-            return h('tr', { 'data-alt': String(x.alt), 'data-same-output': String(x.sameOutput), class: actual ? 'row-mine' : '' },
-              h('th', { scope: 'row' }, String(x.alt)), h('td', {}, outputWords(r.circuit, out2)), h('td', {}, cell));
+            const status = x.sameOutput
+              ? h('span', { class: 'status-chip status-compatible', 'data-status': 'compatible' }, h('span', { 'aria-hidden': 'true' }, '◆ '), 'Output-compatible: coupled rerun')
+              : h('span', { class: 'status-chip status-ruled-out', 'data-status': 'ruled-out' }, h('span', { 'aria-hidden': 'true' }, '○ '), 'Ruled out by the output');
+            return h('tr', { 'data-alt': String(x.alt), 'data-same-output': String(x.sameOutput), class: actual ? 'row-mine' : x.sameOutput ? '' : 'row-ruled-out' },
+              h('th', { scope: 'row' }, String(x.alt)), h('td', {}, outputWords(r.circuit, out2)), h('td', {}, status), h('td', {}, cell));
           })),
         ),
       ),
@@ -76,9 +79,10 @@ export function renderViewsPanel(root: HTMLElement): void {
   root.replaceChildren(
     panelIntro(
       'What each party sees',
-      'A party’s view is everything it receives: the other’s input shares, the OT messages, the output shares. GMW promises that a view says nothing beyond the output. Here that promise is tested the way a proof does it: keep one party’s view fixed, change the other party’s input to every value that gives the same output, and rerun the real protocol.',
+      'A party’s view is everything it receives: the other’s input shares, the OT messages, the output shares. GMW promises that a view says nothing beyond the output. Here that promise is illustrated with the bookkeeping a simulation proof uses: keep one party’s view fixed, change the other party’s input to every value that gives the same output, and rerun the real protocol with coins chosen to match.',
       'If the reruns can hand the viewer exactly the same messages, the view cannot say which input was used.',
     ),
+    Object.assign(note('caveat', h('strong', {}, 'A witness, not the proof. '), 'Each rerun is one coupled example execution: the lab, which knows both parties’ secrets, solves for the other party’s coins so that the viewer receives the same messages. The security statement itself is about distributions over all the coins. For Alice’s view it is exact: the coin change (x ↦ x + (c − c′)·y for each OT) is a one-to-one map of uniform scalars onto uniform scalars, so her view has the same distribution whichever compatible input Bob holds. For Bob’s view it is computational: the distributions differ in OT entries he cannot open, and are indistinguishable to him only if computational Diffie–Hellman is hard in ristretto255, with SHA-256 modelled as a random oracle. One rerun per input shows the coupling exists; it does not by itself prove either statement.'), { id: 'vw-scope' }),
     h('fieldset', { class: 'controls' }, h('legend', {}, 'Whose view, which circuit, which inputs'),
       control('vw-circuit', 'Circuit', selectWrap(circuit)),
       control('vw-viewer', 'Viewpoint', selectWrap(viewer)),

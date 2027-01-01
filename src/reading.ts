@@ -83,7 +83,7 @@ export const EXHIBIT_NOTES = {
     { paper: CO, why: 'The same OT, used in its 1-out-of-2 form to make each Beaver triple’s two cross terms.' },
   ],
   'panel-views': [
-    { paper: GOLDREICH, why: 'Privacy in the semi-honest model is defined by simulation: a party’s view must be producible from its own input and output alone. This exhibit builds such views by rerunning the protocol for every input with the same output.' },
+    { paper: GOLDREICH, why: 'Privacy in the semi-honest model is defined by simulation: a party’s view must be producible from its own input and output alone. This exhibit illustrates the idea with coupled reruns, one for every input with the same output — a witness of the coupling, not a simulator or a proof.' },
     { paper: CO, why: 'Lemma 1 (a receiver’s message is independent of its choice) is what makes Alice’s view identical; Bob’s view relies on the Diffie–Hellman assumption in the group.' },
   ],
   'panel-lies': [

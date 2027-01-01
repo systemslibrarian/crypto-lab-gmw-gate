@@ -1,9 +1,9 @@
 {
-  "ranAt": "2027-01-01T02:05:18.007Z",
-  "baselineBundle": "ad147c51d222603b662855577648fcee",
+  "ranAt": "2027-01-01T16:40:22.718Z",
+  "baselineBundle": "9f352d502c78cf914877eb371ce07da1",
   "restoredBundleMatches": true,
-  "killed": 18,
-  "total": 18,
+  "killed": 23,
+  "total": 23,
   "records": [
     {
       "id": "M01",
@@ -14,7 +14,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:96:3 › displayed claims › an AND gate by OT: every point, key, pad and ciphertext recomputed outside the page; Bob’s key is k_c alone; the same R fits every choice (5.4s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:96:3 › displayed claims › an AND gate by OT: every point, key, pad and ciphertext recomputed outside the page; Bob’s key is k_c alone; the same R fits every choice (5.8s)"
     },
     {
       "id": "M02",
@@ -36,7 +36,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:55:3 › displayed claims › shares on every wire: each circuit re-evaluated from its published gates; every wire’s shares XOR to it, and the outputs are the arithmetic answer (5.4s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:55:3 › displayed claims › shares on every wire: each circuit re-evaluated from its published gates; every wire’s shares XOR to it, and the outputs are the arithmetic answer (5.7s)"
     },
     {
       "id": "M04",
@@ -47,7 +47,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:55:3 › displayed claims › shares on every wire: each circuit re-evaluated from its published gates; every wire’s shares XOR to it, and the outputs are the arithmetic answer (5.9s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:55:3 › displayed claims › shares on every wire: each circuit re-evaluated from its published gates; every wire’s shares XOR to it, and the outputs are the arithmetic answer (6.1s)"
     },
     {
       "id": "M05",
@@ -58,7 +58,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:55:3 › displayed claims › shares on every wire: each circuit re-evaluated from its published gates; every wire’s shares XOR to it, and the outputs are the arithmetic answer (5.5s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:55:3 › displayed claims › shares on every wire: each circuit re-evaluated from its published gates; every wire’s shares XOR to it, and the outputs are the arithmetic answer (5.8s)"
     },
     {
       "id": "M06",
@@ -80,7 +80,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:133:3 › displayed claims › Beaver triples: every count matches 2d + 2 flows and one OT per AND, against 3 + (d + 2) flows and two OTs, with d recomputed from the gates (992ms)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:133:3 › displayed claims › Beaver triples: every count matches 2d + 2 flows and one OT per AND, against 3 + (d + 2) flows and two OTs, with d recomputed from the gates (1.4s)"
     },
     {
       "id": "M08",
@@ -91,7 +91,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:133:3 › displayed claims › Beaver triples: every count matches 2d + 2 flows and one OT per AND, against 3 + (d + 2) flows and two OTs, with d recomputed from the gates (930ms)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:133:3 › displayed claims › Beaver triples: every count matches 2d + 2 flows and one OT per AND, against 3 + (d + 2) flows and two OTs, with d recomputed from the gates (1.3s)"
     },
     {
       "id": "M09",
@@ -102,7 +102,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:162:3 › displayed claims › what each party sees: the same-output inputs counted independently; Alice’s view identical for all eleven, Bob’s identical in all he can open (5.8s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:162:3 › displayed claims › what each party sees: the same-output inputs counted independently; Alice’s view identical for all eleven, Bob’s identical in all he can open (6.1s)"
     },
     {
       "id": "M10",
@@ -113,7 +113,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "× FAIL-CLOSED A.2: every one of the 29 invalid encodings is rejected, as is the identity and a wrong length 12ms"
+      "evidence": "× FAIL-CLOSED A.2: every one of the 29 invalid encodings is rejected, as is the identity and a wrong length 13ms"
     },
     {
       "id": "M11",
@@ -135,7 +135,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:55:3 › displayed claims › shares on every wire: each circuit re-evaluated from its published gates; every wire’s shares XOR to it, and the outputs are the arithmetic answer (5.5s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:55:3 › displayed claims › shares on every wire: each circuit re-evaluated from its published gates; every wire’s shares XOR to it, and the outputs are the arithmetic answer (5.7s)"
     },
     {
       "id": "M13",
@@ -168,7 +168,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:189:3 › displayed claims › the negative claim: Bob flips his share of s4, every check Alice makes passes, and the output shares recombine to 30 for 9 + 5 (5.7s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:189:3 › displayed claims › the negative claim: Bob flips his share of s4, every check Alice makes passes, and the output shares recombine to 30 for 9 + 5 (5.8s)"
     },
     {
       "id": "M16",
@@ -193,6 +193,61 @@
       "evidence": "✘  1 [claims] › e2e/claims.spec.ts:189:3 › displayed claims › the negative claim: Bob flips his share of s4, every check Alice makes passes, and the output shares recombine to 30 for 9 + 5 (5.8s)"
     },
     {
+      "id": "M19",
+      "what": "review G1: the status label ignores the output (even inputs called compatible)",
+      "file": "src/ui/viewsPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"review G1: the views exhibit says a rerun is a coupled witness\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:233:3 › displayed claims › review G1: the views exhibit says a rerun is a coupled witness, not the proof, and labels every input compatible or ruled out, as this file computes (6.0s)"
+    },
+    {
+      "id": "M20",
+      "what": "review G1: the witness-not-proof statement hidden",
+      "file": "src/ui/viewsPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"review G1: the views exhibit says a rerun is a coupled witness\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:233:3 › displayed claims › review G1: the views exhibit says a rerun is a coupled witness, not the proof, and labels every input compatible or ruled out, as this file computes (6.3s)"
+    },
+    {
+      "id": "M21",
+      "what": "review G2: the MAC comparison’s dealer and 2^-64 error statement hidden",
+      "file": "src/ui/liesPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"review G2: flow and round are defined beside the cost table\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:260:3 › displayed claims › review G2: flow and round are defined beside the cost table; the MAC comparison is marked as dealer-based with a 2⁻⁶⁴ authentication error, not a full actively secure protocol (6"
+    },
+    {
+      "id": "M22",
+      "what": "review G3: the worked XOR recombines Alice’s share with itself",
+      "file": "src/ui/wiresPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"review G3: a one-XOR, one-AND worked example\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:284:3 › displayed claims › review G3: a one-XOR, one-AND worked example comes before the full table, re-derived from the published shares; plain and protocol evidence are labelled apart (5.8s)"
+    },
+    {
+      "id": "M23",
+      "what": "review G2: the flow and round definitions dropped from the cost table",
+      "file": "src/ui/beaverPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"review G2: flow and round are defined beside the cost table\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:260:3 › displayed claims › review G2: flow and round are defined beside the cost table; the MAC comparison is marked as dealer-based with a 2⁻⁶⁴ authentication error, not a full actively secure protocol (6"
+    },
+    {
       "id": "M18",
       "what": "gate bite: muted text token darkened below 4.5:1",
       "file": "src/style.css",
@@ -201,7 +256,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [a11y] › e2e/a11y.spec.ts:24:3 › no WCAG A/AA violations in dark theme (2.0s)"
+      "evidence": "✘  1 [a11y] › e2e/a11y.spec.ts:24:3 › no WCAG A/AA violations in dark theme (2.2s)"
     }
   ]
 }

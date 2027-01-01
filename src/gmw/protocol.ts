@@ -15,8 +15,9 @@
  *
  * FLOWS. Every message carries the flow it can be sent in: one more than the latest
  * flow of anything the sender used to compute it. So messages that do not depend on
- * each other share a flow, and the number of flows is the protocol's round count —
- * counted from this transcript, never from a formula.
+ * each other share a flow, and the number of flows is the protocol's round count when
+ * a round means one simultaneous exchange (not a round trip) — counted from this
+ * transcript, never from a formula.
  *
  * DEVIATION. `flips` makes Bob malicious: after he obtains his share of a listed wire he
  * XORs 1 into it and uses the flipped share from then on (in later gates, OT choices,

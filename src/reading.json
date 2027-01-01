@@ -16,7 +16,7 @@
     "officialSource": "https://www.wisdom.weizmann.ac.il/~oded/PSX/prot.pdf",
     "linkLabel": "the author’s copy (PDF)",
     "noDoiReason": "A manuscript on the author’s own page, with no DOI; its material appears in his Foundations of Cryptography, vol. 2, ch. 7 (Cambridge University Press, 2004).",
-    "note": "Shares on every wire: The protocol exactly as this lab runs it: every wire split into two bits over GF(2), addition gates local (Construction 2.2.10), and each multiplication gate a 1-out-of-4 OT of the four entries c1 + (a1 + i)(b1 + j) (Construction 2.2.7). What each party sees: Privacy in the semi-honest model is defined by simulation: a party’s view must be producible from its own input and output alone. This exhibit builds such views by rerunning the protocol for every input with the same output. Challenge: The game’s first exercise is the semi-honest protocol against a party that deviates, outside the model the protocol was built for."
+    "note": "Shares on every wire: The protocol exactly as this lab runs it: every wire split into two bits over GF(2), addition gates local (Construction 2.2.10), and each multiplication gate a 1-out-of-4 OT of the four entries c1 + (a1 + i)(b1 + j) (Construction 2.2.7). What each party sees: Privacy in the semi-honest model is defined by simulation: a party’s view must be producible from its own input and output alone. This exhibit illustrates the idea with coupled reruns, one for every input with the same output — a witness of the coupling, not a simulator or a proof. Challenge: The game’s first exercise is the semi-honest protocol against a party that deviates, outside the model the protocol was built for."
   },
   {
     "label": "The millionaires’ problem",

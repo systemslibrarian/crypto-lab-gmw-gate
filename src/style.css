@@ -642,3 +642,11 @@ fieldset.controls legend { padding: 0 .4rem; font-weight: 600; }
 .scope-note { margin: 2rem 0 0; padding: .9rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 .scope-note h2 { margin: 0 0 .4rem; font-size: 1.15rem; }
 .scope-note ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; color: var(--text-dim); }
+
+/* Review 2027-01-01: G1 status labels (text + shape, never colour alone), G3 worked example. */
+.status-chip { white-space: nowrap; font-weight: 600; }
+.status-ruled-out { font-weight: 400; font-style: italic; }
+.row-ruled-out th, .row-ruled-out td { color: var(--text-dim); }
+.worked { border: 1px solid var(--border); border-radius: 8px; padding: .4rem .9rem; margin: .8rem 0; background: var(--surface); }
+.worked h3 { margin: .3rem 0; }
+#bv-terms { margin: .9rem 0 .4rem; }

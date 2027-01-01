@@ -2,7 +2,7 @@ import { parseNibble } from '../gmw/circuit';
 import { runGmw, type CheckRow } from '../gmw/protocol';
 import { runAuthenticated } from '../gmw/auth';
 import { checkList } from './checks';
-import { brokenBadge, control, evidenceRetired, h, numberInput, panelIntro, rawData, select, selectWrap, threatModel, verdict } from './dom';
+import { brokenBadge, control, evidenceRetired, h, note, numberInput, panelIntro, rawData, select, selectWrap, threatModel, verdict } from './dom';
 
 export const NEGATIVE_CLAIM =
   'GMW as built here is secure against semi-honest parties only. If Bob deviates — here he flips his share of one output wire — Alice outputs a wrong sum, and every check her side of the protocol makes passes: nothing in semi-honest GMW can notice.';
@@ -17,7 +17,7 @@ const DEVIATIONS: [string, string, string[]][] = [
 const explained = (a: number, s: number): boolean => s - a >= 0 && s - a <= 15;
 
 export function renderLiesPanel(root: HTMLElement): void {
-  const protocol = select('li-protocol', [['gmw', 'Semi-honest GMW (AND by OT) — the protocol of this lab'], ['mac', 'Comparison: MAC on every share, trusted dealer']], 'gmw');
+  const protocol = select('li-protocol', [['gmw', 'Semi-honest GMW (AND by OT) — the protocol of this lab'], ['mac', 'Comparison, not a full actively secure protocol: MAC on every share, trusted dealer']], 'gmw');
   const deviation = select('li-deviation', DEVIATIONS.map(([v, t]): [string, string] => [v, t]), 's4');
   const aIn = numberInput('li-a', '9', 4);
   const bIn = numberInput('li-b', '5', 4);
@@ -98,8 +98,9 @@ export function renderLiesPanel(root: HTMLElement): void {
     panelIntro(
       'A party that lies',
       'Every exhibit so far assumed both parties follow the protocol and only look — the “semi-honest” (or passive) model GMW’s protocol is built for. Now Bob lies: he flips one of his shares and sends the flipped bit as if nothing happened. A flipped bit is still a bit; a flipped share is still a perfectly well-formed share.',
-      'Run the adder with Alice’s 9 and Bob’s 5, then switch to the comparison protocol, where every share carries a message authentication code (MAC) that Bob cannot forge, and run the same lie.',
+      'Run the adder with Alice’s 9 and Bob’s 5, then switch to the comparison protocol, where every share carries a message authentication code (MAC) that Bob can forge only by guessing a secret 64-bit key, and run the same lie.',
     ),
+    Object.assign(note('caveat', h('strong', {}, 'What the MAC comparison is, and is not. '), 'A teaching contrast, not a full actively secure protocol. Its authenticated input masks and AND triples come from a trusted dealer, a stand-in for the preprocessing (offline) phase that TinyOT or SPDZ run between the parties and that this lab does not build. Its checks have a finite authentication error: a cheating Bob who guesses Alice’s 64-bit MAC key passes every check, with probability 2⁻⁶⁴ per guess. The semi-honest GMW of the other exhibits has no dealer.'), { id: 'li-mac-scope' }),
     h('fieldset', { class: 'controls' }, h('legend', {}, 'The protocol, Bob’s behaviour and the inputs'),
       control('li-protocol', 'Protocol', selectWrap(protocol)),
       control('li-deviation', 'Bob', selectWrap(deviation)),

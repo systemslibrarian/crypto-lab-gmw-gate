@@ -3,6 +3,7 @@ import { CIRCUITS, CIRCUIT_IDS, andCount, andDepth, evaluatePlain, parseNibble, 
 import { freshCoins, runGmw, viewOf, type Mode } from './protocol';
 import { runAuthenticated } from './auth';
 import { twoWorlds } from './views';
+import { sameR } from '../ot/chouOrlandi';
 import { seededBytes } from '../testing/seeded';
 
 const coins = (seed: number) => ({ coinsA: freshCoins(seededBytes(seed)), coinsB: freshCoins(seededBytes(seed + 1000)) });
@@ -62,7 +63,7 @@ describe('GMW runs (Facts 1, 6)', () => {
         const plain = evaluatePlain(CIRCUITS[id], a, b);
         for (const w of r.wires) expect(w.alice! ^ w.bob!, `${id} ${w.id}`).toBe(plain.get(w.id));
       }
-    });
+    }, 30_000); // 144 protocol runs; the 5 s default timed out on a loaded shared machine
   }
   it('Beaver: every triple satisfies w = u ∧ v, and d, e are x ⊕ u, y ⊕ v', () => {
     const r = runGmw('add4', 9, 5, { mode: 'beaver', ...coins(7) });
@@ -125,6 +126,19 @@ describe('views (Fact 9)', () => {
     expect(same.map((r) => r.alt)).toEqual([7, 8, 9, 10, 11, 12, 13, 14, 15]);
     for (const r of same) expect(r.differing, `a′ = ${r.alt}`).toBe(r.unopenedDiffs);
     expect(same.find((r) => r.alt === 11)!.identical).toBe(true);
+  });
+  // Review G1 (2027-01-01): the coin change behind Alice's reruns is one-to-one, so uniform coins stay uniform.
+  it('review G1: the rerun coin change x ↦ x + (c − c′)·y is one-to-one — mapping back with (c′, c) returns x', () => {
+    const v = twoWorlds('gt4', 'A', 11, 6, seededBytes(11));
+    const y = BigInt(`0x${v.base.setup!.y}`);
+    for (const o of v.base.ots) {
+      const x = BigInt(`0x${o.x}`);
+      for (let c2 = 0; c2 < 4; c2++) {
+        const x2 = sameR(x, y, o.choice, c2);
+        expect(sameR(x2, y, c2, o.choice)).toBe(x);
+        if (c2 !== o.choice) expect(x2).not.toBe(x);
+      }
+    }
   });
   it('the view is what the party received, and nothing else', () => {
     const r = runGmw('eq4', 7, 7, coins(6));
