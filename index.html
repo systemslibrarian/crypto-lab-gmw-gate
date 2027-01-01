@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <script>
+      // Dark is the only theme. Pin it before first paint, and overwrite any
+      // 'light' a visitor stored back when the header carried a theme toggle.
+      (function () {
+        try {
+          localStorage.setItem('theme', 'dark');
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', 'dark');
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="GMW secure two-party computation in the browser: every wire of a Boolean circuit XOR-shared, AND gates by a real Chou–Orlandi oblivious transfer on ristretto255 or by Beaver triples, each party's view rerun for every other input, and a lying party that semi-honest GMW cannot catch."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="GMW Gate — crypto-lab" />
+    <meta
+      property="og:description"
+      content="Split every wire of a circuit into two random bits, compute AND gates by oblivious transfer, count the rounds — then lie as Bob and watch semi-honest GMW accept a wrong answer."
+    />
+    <meta property="og:url" content="https://systemslibrarian.github.io/crypto-lab-gmw-gate/" />
+    <meta name="twitter:card" content="summary" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%94%80</text></svg>"
+    />
+    <title>GMW Gate — crypto-lab</title>
+  </head>
+  <body>
+<style>
+  .cl-topbar{
+    /* The bar is always dark (#0b1512) regardless of page theme, so header
+       text must always be light. Mix each lab's --accent toward near-white so
+       the hue still tints the brand but contrast stays >=4.5:1 on the bar even
+       when a lab's accent is dark (e.g. a light-theme #1a56db). */
+    --cl-ink: color-mix(in srgb, var(--accent, #35d6bb) 60%, #eafff8);
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    padding:.7rem clamp(.9rem,3vw,2rem);
+    background:#0b1512;
+    border-bottom:1px solid color-mix(in srgb, var(--accent, #35d6bb) 22%, transparent);
+    font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+    position:sticky;top:0;z-index:1000;
+  }
+  .cl-brand{display:flex;align-items:center;gap:.8rem;text-decoration:none}
+  .cl-badge{
+    flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;
+    border:1.5px solid var(--accent, #35d6bb);border-radius:10px;
+    color:var(--cl-ink);font-weight:700;font-size:.95rem;letter-spacing:.05em;
+  }
+  .cl-brand-text{display:flex;flex-direction:column;line-height:1.15}
+  .cl-title{color:#eafff8;font-weight:700;font-size:1.05rem;letter-spacing:.12em}
+  .cl-sub{color:#5e8b80;font-size:.72rem;letter-spacing:.04em}
+  .cl-actions{display:flex;align-items:center;gap:.5rem}
+  .cl-btn{
+    display:inline-flex;align-items:center;gap:.4rem;
+    padding:.5rem .85rem;border-radius:10px;
+    /* WCAG 1.4.11. No fill, so this border is the whole control boundary, and
+       mixing the PAGE's --accent ties the ratio to each lab's palette: all 156
+       labs using this form fail, and for dark accents 3:1 is unreachable at any
+       mix percentage. --cl-ink already mixes toward the bar's near-white ink,
+       so mixing it is accent-independent. */
+    border:1px solid color-mix(in srgb, var(--cl-ink) 70%, transparent);
+    background:transparent;color:var(--cl-ink);cursor:pointer;
+    font:inherit;font-size:.78rem;font-weight:700;letter-spacing:.1em;
+    text-transform:uppercase;text-decoration:none;transition:background .15s,border-color .15s,color .15s;
+  }
+  .cl-btn:hover{
+    background:color-mix(in srgb, var(--accent, #35d6bb) 14%, transparent);
+    border-color:var(--accent, #35d6bb);color:#eafff8;
+  }
+  .cl-btn svg{width:15px;height:15px}
+  .cl-icon{padding:.5rem .6rem;font-size:.95rem}
+  /* Skip-to-content link: first focusable element so keyboard users can bypass
+     this sticky header (WCAG 2.4.1). Hidden until focused. Fixed light-on-dark
+     pair (not --accent, which can be a dark hue on some labs) keeps contrast AA. */
+  .cl-skip-link{
+    position:absolute;left:.5rem;top:-3rem;z-index:1001;
+    padding:.55rem 1rem;border-radius:0 0 10px 10px;
+    background:#eafff8;color:#0b1512;
+    font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+    font-weight:700;font-size:.8rem;letter-spacing:.04em;text-decoration:none;
+    transition:top .15s ease;
+  }
+  .cl-skip-link:focus{top:0;outline:2px solid var(--accent,#35d6bb);outline-offset:2px;}
+  /* Dark is the only theme, so hide any in-page theme toggle a lab still
+     ships. The element stays in the DOM so the lab's theme JS keeps working. */
+  body :is(#theme-toggle,#themeToggle,.theme-toggle,.theme-toggle-btn,[data-theme-toggle]){display:none!important}
+  @media(max-width:560px){
+    .cl-sub{display:none}
+    .cl-btn span{display:none}
+    .cl-btn svg{margin:0}
+  }
+  /* cl-a11y-touch: WCAG 2.5.5 target size on touch pointers only, so the
+     bar keeps its density on desktop where a mouse is precise. */
+  @media (pointer: coarse){
+    /* Height is free -- it costs no horizontal room, so every touch target
+       gets the full 44px vertically. */
+    .cl-btn,.cl-icon{min-height:44px}
+  }
+  /* Width only where the bar can afford it. Below ~380px, three 44px-wide
+     buttons plus the brand overflow the viewport, and forcing horizontal
+     scroll would trade a 2.5.5 (AAA) gain for a 1.4.10 reflow failure.
+     The buttons stay ~31px wide there, comfortably over the 24px 2.5.8 (AA) floor. */
+  @media (pointer: coarse) and (min-width: 380px){
+    .cl-btn,.cl-icon{min-width:44px}
+  }
+</style>
+<a class="cl-skip-link" href="#app">Skip to content</a>
+<header class="cl-topbar" role="banner" aria-label="Crypto Lab">
+  <a class="cl-brand" href="https://crypto-lab.systemslibrarian.dev/">
+    <span class="cl-badge">CL</span>
+    <span class="cl-brand-text">
+      <span class="cl-title">CRYPTO LAB</span>
+      <span class="cl-sub">systemslibrarian.dev</span>
+    </span>
+  </a>
+  <nav class="cl-actions" aria-label="Crypto Lab navigation">
+    <a class="cl-btn" href="https://crypto-lab.systemslibrarian.dev/" aria-label="Crypto Lab menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span>Menu</span>
+    </a>
+    <a class="cl-btn" href="https://github.com/systemslibrarian/crypto-lab-gmw-gate" target="_blank" rel="noopener" aria-label="View this project on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7 0-.7 0-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.3 5 18.3 5.3 18.3 5.3c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </nav>
+</header>
+<script>
+  (function () {
+    // A page may have only one banner landmark. This shared site header is it;
+    // demote any banner a lab also declared on its own page header (explicit
+    // role="banner", or an implicit <header> child of <body>) so landmarks stay unique.
+    function dedupeBanner() {
+      var bar = document.querySelector('.cl-topbar');
+      if (!bar) return;
+      document.querySelectorAll('[role="banner"]').forEach(function (el) {
+        if (el !== bar) el.setAttribute('role', 'group');
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('header'), function (el) {
+        if (el === bar || el.hasAttribute('role')) return;
+        // <header> only implies banner when it is NOT scoped inside sectioning content.
+        // Checking closest() catches heroes nested in #app, which body.children missed.
+        if (el.closest('main, article, aside, nav, section')) return;
+        el.setAttribute('role', 'group');
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dedupeBanner);
+    else dedupeBanner();
+  })();
+</script>
+    <div id="app" tabindex="-1">
+      <div class="cl-hero">
+        <div class="cl-hero-main">
+          <h1 class="cl-hero-title">GMW Gate</h1>
+          <p class="cl-hero-sub">XOR-shared wires · AND by 1-out-of-4 OT · Beaver triples · semi-honest</p>
+          <p class="cl-hero-desc">
+            Two people compute one answer from two secrets without showing either secret. This lab runs the
+            protocol of Goldreich, Micali and Wigderson on small circuits: every wire split into two XOR shares,
+            every AND gate by a real Chou–Orlandi oblivious transfer on ristretto255 or by a Beaver triple, each
+            party’s view rerun for every other input — and a lying party the protocol cannot catch.
+          </p>
+        </div>
+        <aside class="cl-hero-why" aria-label="Why it matters">
+          <span class="cl-hero-why-label">WHY IT MATTERS</span>
+          <p class="cl-hero-why-text">
+            Secret-sharing computation is how companies compare customer lists, how banks check for shared fraud
+            and how key shares sign without ever meeting. Knowing what it protects — and that the semi-honest
+            version protects nothing against a party who lies — is the difference between privacy and its appearance.
+          </p>
+        </aside>
+      </div>
+      <p class="challenge-callout">
+        <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+      </p>
+      <nav class="tabs" aria-label="Exhibits">
+        <div class="tab-list exhibit-strip" role="tablist" aria-label="GMW Gate exhibits">
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-wires" aria-selected="true" aria-controls="panel-wires" data-panel="wires"><span class="exhibit-strip-num" aria-hidden="true">01</span> Shares on every wire</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-and" aria-selected="false" aria-controls="panel-and" data-panel="and" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">02</span> An AND gate by oblivious transfer</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-beaver" aria-selected="false" aria-controls="panel-beaver" data-panel="beaver" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">03</span> Beaver triples, side by side</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-views" aria-selected="false" aria-controls="panel-views" data-panel="views" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">04</span> What each party sees</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-lies" aria-selected="false" aria-controls="panel-lies" data-panel="lies" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">05</span> A party that lies</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-challenge" aria-selected="false" aria-controls="challenge" data-panel="challenge" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">06</span> Challenge</button>
+        </div>
+      </nav>
+      <main>
+        <section id="panel-wires" class="panel" role="tabpanel" aria-labelledby="tab-wires" tabindex="0"></section>
+        <section id="panel-and" class="panel" role="tabpanel" aria-labelledby="tab-and" tabindex="0" hidden></section>
+        <section id="panel-beaver" class="panel" role="tabpanel" aria-labelledby="tab-beaver" tabindex="0" hidden></section>
+        <section id="panel-views" class="panel" role="tabpanel" aria-labelledby="tab-views" tabindex="0" hidden></section>
+        <section id="panel-lies" class="panel" role="tabpanel" aria-labelledby="tab-lies" tabindex="0" hidden></section>
+        <section id="challenge" class="panel" role="tabpanel" aria-labelledby="tab-challenge" tabindex="0" hidden></section>
+        <section class="scope-note" aria-labelledby="scope-title">
+          <h2 id="scope-title">Where this lesson stops</h2>
+          <ul>
+            <li>Not production cryptography — a teaching demo. Nothing here is constant-time, and keys live only in this page’s memory.</li>
+            <li>Two parties only; GMW works for any number, with a pairwise OT for every AND gate and every pair.</li>
+            <li>Semi-honest security only. Malicious security needs GMW’s compiler (zero-knowledge proofs of correct behaviour) or authenticated shares made without a dealer (TinyOT, SPDZ — see SPDZ Forge); the MAC comparison in exhibit 05 takes its triples from a trusted dealer.</li>
+            <li>Every OT is a public-key Chou–Orlandi OT; real systems make millions from a few base OTs by OT extension (see OT Gate). Each one-bit entry is masked with one bit of its key, not by the paper’s cipher.</li>
+            <li>Garbled circuits, the other classic two-party protocol, are in Garbled Gate; arithmetic circuits with MACs in SPDZ Forge.</li>
+          </ul>
+        </section>
+      </main>
+
+      <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>The protocol.</strong> O. Goldreich, S. Micali and A. Wigderson, “How to play ANY mental game,” Proceedings of the 19th Annual ACM Symposium on Theory of Computing (STOC ’87), 1987, pp. 218–229. <a href="https://doi.org/10.1145/28395.28420" target="_blank" rel="noopener noreferrer">doi:10.1145/28395.28420</a>. Shares on every wire: The completeness theorem: any function can be computed privately against any number of passive (semi-honest) parties. The extended abstract splits every variable into pieces, one per party, and multiplies pieces with an oblivious transfer; the XOR-share form run here is the one Goldreich later wrote down. A party that lies: Defines the passive adversary, who follows the prescribed program, against the malicious one, who may deviate; the protocol run here is the one for passive adversaries.</li>
+      <li><strong>The protocol as run here.</strong> Oded Goldreich, “Secure Multi-Party Computation,” final (incomplete) draft, version 1.4, 27 October 2002, §2.2. <a href="https://www.wisdom.weizmann.ac.il/~oded/PSX/prot.pdf" target="_blank" rel="noopener noreferrer">the author’s copy (PDF)</a>. Shares on every wire: The protocol exactly as this lab runs it: every wire split into two bits over GF(2), addition gates local (Construction 2.2.10), and each multiplication gate a 1-out-of-4 OT of the four entries c1 + (a1 + i)(b1 + j) (Construction 2.2.7). What each party sees: Privacy in the semi-honest model is defined by simulation: a party’s view must be producible from its own input and output alone. This exhibit builds such views by rerunning the protocol for every input with the same output. Challenge: The game’s first exercise is the semi-honest protocol against a party that deviates, outside the model the protocol was built for.</li>
+      <li><strong>The millionaires’ problem.</strong> Andrew C. Yao, “Protocols for secure computations,” 23rd Annual Symposium on Foundations of Computer Science (FOCS 1982), 1982, pp. 160–164. <a href="https://doi.org/10.1109/SFCS.1982.38" target="_blank" rel="noopener noreferrer">doi:10.1109/SFCS.1982.38</a>. Shares on every wire: Opens with the millionaires’ problem — two people learning who is richer without revealing their wealth — the comparison circuit this exhibit runs.</li>
+      <li><strong>One-out-of-two oblivious transfer.</strong> Shimon Even, Oded Goldreich and Abraham Lempel, “A randomized protocol for signing contracts,” Communications of the ACM 28(6), 1985, pp. 637–647. <a href="https://doi.org/10.1145/3812.3818" target="_blank" rel="noopener noreferrer">doi:10.1145/3812.3818</a>. An AND gate by oblivious transfer: The one-out-of-two oblivious transfer, implemented from any public-key cryptosystem: the sender offers two messages and the receiver reads one while the sender cannot tell which. An AND gate needs the 1-out-of-4 form.</li>
+      <li><strong>The OT computed here.</strong> Tung Chou and Claudio Orlandi, “The Simplest Protocol for Oblivious Transfer,” Progress in Cryptology — LATINCRYPT 2015, LNCS, 2015, pp. 40–58. <a href="https://doi.org/10.1007/978-3-319-22174-8_3" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-22174-8_3</a>. An AND gate by oblivious transfer: The OT this lab computes: the sender sends S = yB once, the receiver sends R = cS + xB, and the sender hashes y(R − jS) for every j. Lemma 1 shows R is independent of the choice — the table of equal points in this exhibit. Beaver triples, side by side: The same OT, used in its 1-out-of-2 form to make each Beaver triple’s two cross terms. What each party sees: Lemma 1 (a receiver’s message is independent of its choice) is what makes Alice’s view identical; Bob’s view relies on the Diffie–Hellman assumption in the group.</li>
+      <li><strong>The OT’s proof, revisited.</strong> Ziya Alper Genç, Vincenzo Iovino and Alfredo Rial, “‘The simplest protocol for oblivious transfer’ revisited,” Information Processing Letters 161, 2020, article 105975. <a href="https://doi.org/10.1016/j.ipl.2020.105975" target="_blank" rel="noopener noreferrer">doi:10.1016/j.ipl.2020.105975</a>. An AND gate by oblivious transfer: Points out a flaw in the proceedings version’s proof of composable security for a corrupted sender; the revised paper withdrew that claim. The lab uses the OT only between semi-honest parties.</li>
+      <li><strong>Multiplication triples.</strong> Donald Beaver, “Efficient Multiparty Protocols Using Circuit Randomization,” Advances in Cryptology — CRYPTO ’91, LNCS, 1992, pp. 420–432. <a href="https://doi.org/10.1007/3-540-46766-1_34" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-46766-1_34</a>. Beaver triples, side by side: Circuit randomization: precompute random products before the inputs exist, then each multiplication costs one round of opening two masked values. The triples here are made from two oblivious transfers each.</li>
+      <li><strong>OT extension.</strong> Yuval Ishai, Joe Kilian, Kobbi Nissim and Erez Petrank, “Extending Oblivious Transfers Efficiently,” Advances in Cryptology — CRYPTO 2003, LNCS 2729, 2003, pp. 145–161. <a href="https://doi.org/10.1007/978-3-540-45146-4_9" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-540-45146-4_9</a>. Beaver triples, side by side: OT extension: a few public-key OTs turned into as many OTs as a circuit needs using only symmetric cryptography — how real GMW systems pay for an OT per AND gate. Not built here; every OT on this page is a public-key OT.</li>
+      <li><strong>MACs on every bit.</strong> Jesper Buus Nielsen, Peter Sebastian Nordholt, Claudio Orlandi and Sai Sheshank Burra, “A New Approach to Practical Active-Secure Two-Party Computation,” Advances in Cryptology — CRYPTO 2012, LNCS 7417, 2012, pp. 681–700. <a href="https://doi.org/10.1007/978-3-642-32009-5_40" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-642-32009-5_40</a>. A party that lies: Notes that in an OT-based semi-honest protocol either party could replace the value on any internal wire, and puts a MAC M = K ⊕ xΔ on every bit — the comparison protocol in this exhibit, with a dealer in place of their OT-based setup. Challenge: The MACs on bits the second and third exercises use: a flipped bit no longer matches its MAC unless the global key is guessed.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+      <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-garbled-gate/">Garbled Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ot-gate/">OT Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-spdz-forge/">SPDZ Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-silent-tally/">Silent Tally</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-card-trick/">Card Trick</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+
+      <footer class="scripture-footer">
+        <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,77 @@
+[
+  {
+    "label": "The protocol",
+    "citation": "O. Goldreich, S. Micali and A. Wigderson, “How to play ANY mental game,” Proceedings of the 19th Annual ACM Symposium on Theory of Computing (STOC ’87), 1987, pp. 218–229.",
+    "doi": "10.1145/28395.28420",
+    "catalogId": "CL10435",
+    "checkedUtc": "2026-12-31",
+    "note": "Shares on every wire: The completeness theorem: any function can be computed privately against any number of passive (semi-honest) parties. The extended abstract splits every variable into pieces, one per party, and multiplies pieces with an oblivious transfer; the XOR-share form run here is the one Goldreich later wrote down. A party that lies: Defines the passive adversary, who follows the prescribed program, against the malicious one, who may deviate; the protocol run here is the one for passive adversaries."
+  },
+  {
+    "label": "The protocol as run here",
+    "citation": "Oded Goldreich, “Secure Multi-Party Computation,” final (incomplete) draft, version 1.4, 27 October 2002, §2.2.",
+    "doi": null,
+    "catalogId": null,
+    "checkedUtc": "2026-12-31",
+    "officialSource": "https://www.wisdom.weizmann.ac.il/~oded/PSX/prot.pdf",
+    "linkLabel": "the author’s copy (PDF)",
+    "noDoiReason": "A manuscript on the author’s own page, with no DOI; its material appears in his Foundations of Cryptography, vol. 2, ch. 7 (Cambridge University Press, 2004).",
+    "note": "Shares on every wire: The protocol exactly as this lab runs it: every wire split into two bits over GF(2), addition gates local (Construction 2.2.10), and each multiplication gate a 1-out-of-4 OT of the four entries c1 + (a1 + i)(b1 + j) (Construction 2.2.7). What each party sees: Privacy in the semi-honest model is defined by simulation: a party’s view must be producible from its own input and output alone. This exhibit builds such views by rerunning the protocol for every input with the same output. Challenge: The game’s first exercise is the semi-honest protocol against a party that deviates, outside the model the protocol was built for."
+  },
+  {
+    "label": "The millionaires’ problem",
+    "citation": "Andrew C. Yao, “Protocols for secure computations,” 23rd Annual Symposium on Foundations of Computer Science (FOCS 1982), 1982, pp. 160–164.",
+    "doi": "10.1109/SFCS.1982.38",
+    "catalogId": "CL10139",
+    "checkedUtc": "2026-12-31",
+    "note": "Shares on every wire: Opens with the millionaires’ problem — two people learning who is richer without revealing their wealth — the comparison circuit this exhibit runs."
+  },
+  {
+    "label": "One-out-of-two oblivious transfer",
+    "citation": "Shimon Even, Oded Goldreich and Abraham Lempel, “A randomized protocol for signing contracts,” Communications of the ACM 28(6), 1985, pp. 637–647.",
+    "doi": "10.1145/3812.3818",
+    "catalogId": null,
+    "checkedUtc": "2026-12-31",
+    "note": "An AND gate by oblivious transfer: The one-out-of-two oblivious transfer, implemented from any public-key cryptosystem: the sender offers two messages and the receiver reads one while the sender cannot tell which. An AND gate needs the 1-out-of-4 form."
+  },
+  {
+    "label": "The OT computed here",
+    "citation": "Tung Chou and Claudio Orlandi, “The Simplest Protocol for Oblivious Transfer,” Progress in Cryptology — LATINCRYPT 2015, LNCS, 2015, pp. 40–58.",
+    "doi": "10.1007/978-3-319-22174-8_3",
+    "catalogId": "EP2015-0267",
+    "checkedUtc": "2026-12-31",
+    "note": "An AND gate by oblivious transfer: The OT this lab computes: the sender sends S = yB once, the receiver sends R = cS + xB, and the sender hashes y(R − jS) for every j. Lemma 1 shows R is independent of the choice — the table of equal points in this exhibit. Beaver triples, side by side: The same OT, used in its 1-out-of-2 form to make each Beaver triple’s two cross terms. What each party sees: Lemma 1 (a receiver’s message is independent of its choice) is what makes Alice’s view identical; Bob’s view relies on the Diffie–Hellman assumption in the group."
+  },
+  {
+    "label": "The OT’s proof, revisited",
+    "citation": "Ziya Alper Genç, Vincenzo Iovino and Alfredo Rial, “‘The simplest protocol for oblivious transfer’ revisited,” Information Processing Letters 161, 2020, article 105975.",
+    "doi": "10.1016/j.ipl.2020.105975",
+    "catalogId": "EP2017-0370",
+    "checkedUtc": "2026-12-31",
+    "note": "An AND gate by oblivious transfer: Points out a flaw in the proceedings version’s proof of composable security for a corrupted sender; the revised paper withdrew that claim. The lab uses the OT only between semi-honest parties."
+  },
+  {
+    "label": "Multiplication triples",
+    "citation": "Donald Beaver, “Efficient Multiparty Protocols Using Circuit Randomization,” Advances in Cryptology — CRYPTO ’91, LNCS, 1992, pp. 420–432.",
+    "doi": "10.1007/3-540-46766-1_34",
+    "catalogId": "CL14915",
+    "checkedUtc": "2026-12-31",
+    "note": "Beaver triples, side by side: Circuit randomization: precompute random products before the inputs exist, then each multiplication costs one round of opening two masked values. The triples here are made from two oblivious transfers each."
+  },
+  {
+    "label": "OT extension",
+    "citation": "Yuval Ishai, Joe Kilian, Kobbi Nissim and Erez Petrank, “Extending Oblivious Transfers Efficiently,” Advances in Cryptology — CRYPTO 2003, LNCS 2729, 2003, pp. 145–161.",
+    "doi": "10.1007/978-3-540-45146-4_9",
+    "catalogId": "CL14647",
+    "checkedUtc": "2026-12-31",
+    "note": "Beaver triples, side by side: OT extension: a few public-key OTs turned into as many OTs as a circuit needs using only symmetric cryptography — how real GMW systems pay for an OT per AND gate. Not built here; every OT on this page is a public-key OT."
+  },
+  {
+    "label": "MACs on every bit",
+    "citation": "Jesper Buus Nielsen, Peter Sebastian Nordholt, Claudio Orlandi and Sai Sheshank Burra, “A New Approach to Practical Active-Secure Two-Party Computation,” Advances in Cryptology — CRYPTO 2012, LNCS 7417, 2012, pp. 681–700.",
+    "doi": "10.1007/978-3-642-32009-5_40",
+    "catalogId": "EP2011-0091",
+    "checkedUtc": "2026-12-31",
+    "note": "A party that lies: Notes that in an OT-based semi-honest protocol either party could replace the value on any internal wire, and puts a MAC M = K ⊕ xΔ on every bit — the comparison protocol in this exhibit, with a dealer in place of their OT-based setup. Challenge: The MACs on bits the second and third exercises use: a flipped bit no longer matches its MAC unless the global key is guessed."
+  }
+]

@@ -1,0 +1,26 @@
+# Claims and their evidence — GMW Gate
+
+Every claim the page makes, how it is produced, the test that pins it, the source, and how far it can be read.
+
+| Claim | Execution mode | Evidence (test name) | Source | Interpretation limit |
+|---|---|---|---|---|
+| ristretto255 matches RFC 9496 A.1 (0·B to 15·B, by multiplication and by addition) and rejects all 29 A.2 encodings and the identity | computed | unit `A.1: the encodings of 0·B to 15·B…`, `FAIL-CLOSED A.2…` | RFC 9496 App. A | @noble/curves, not a review of it |
+| SHA-256 matches the FIPS 180-2 two-block and one-million-a vectors and node:crypto | computed | unit `the FIPS 180-2 two-block and one-million-a vectors…` | FIPS 180-4 | — |
+| The OT key hash is SHA-256 over the stated encoding; the receiver's key equals k_c and no other (n = 2 and 4); y(R − cS) = xS | computed | unit `the key hash is SHA-256 over the stated encoding…`, `1-out-of-4 and 1-out-of-2…`; claims `an AND gate by OT: every point, key, pad and ciphertext recomputed outside the page…` | Chou–Orlandi 2015 §2.1 | One-bit pads, not the paper's cipher |
+| Lemma 1: for every choice c′ an x′ gives the same R | computed | unit `Lemma 1, computed…`; claims (as above) | Chou–Orlandi 2015, Lemma 1 | The lab knows y; neither party could find x′ |
+| The AND table: all 16 share patterns recombine to (xA ⊕ xB) ∧ (yA ⊕ yB); in a run, every table and Bob's share match | computed | unit `all 16 share patterns…`, `in a real run, every OT table is that table…` | Goldreich 2002, Construction 2.2.7 | — |
+| The three circuits equal integer arithmetic on all 256 input pairs; GMW by OT and by Beaver gives the right output and recombines on every wire for 48 seeded pairs per circuit | computed | unit `all three equal plain integer arithmetic…`, `ot: all three circuits, 48 input pairs…`, `beaver: …`; claims `shares on every wire: each circuit re-evaluated from its published gates…` | Yao 1982 (comparison); Goldreich 2002, Construction 2.2.10 | A sample of the 256 pairs in protocol runs; all 256 in plain evaluation |
+| Beaver triples satisfy w = u ∧ v; d = x ⊕ u, e = y ⊕ v; z recombines to x ∧ y | computed | unit `Beaver: every triple satisfies…`; claims `Beaver triples: every count matches…` | Beaver 1991 | Triples from OTs, not from a dealer or OT extension |
+| Flows and OTs: 2d + 2 flows and one 1-out-of-4 OT per AND by OT; 3 offline + d + 2 online flows and two 1-out-of-2 OTs per AND with triples (10/4, 10/4, 6/3 against 3+6/8, 3+6/8, 3+4/6) | computed from the transcript | unit `OT: 2d + 2 flows…`, `a message never comes before what it depends on…`; claims `Beaver triples: every count matches 2d + 2 flows…` (depth recomputed from the gates) | Beaver 1991 ("one round of open communication") | Flows as defined on the page, two parties |
+| Views: Alice's view byte-identical for all 11 b′ with a > b′ (a = 11); Bob's identical in everything he can open for all 9 a′ > 6 | computed (reruns with solved coins) | unit `Alice’s view, a = 11, b = 6…`, `Bob’s view…`; claims `what each party sees…` | Goldreich 2002 §2.2 (privacy by simulation); Chou–Orlandi Lemma 1 | Bob's half is computational (CDH); one circuit and one pair of inputs per run |
+| The MAC-checked comparison outputs the plain sum; a flip reaching a checked opening aborts; without the output check it is accepted; a tag equal to Δ_A passes | computed | unit `MAC-checked comparison: honest runs…`, `…a flip inside the circuit is caught…`; claims negative-claim test (abort) | Nielsen, Nordholt, Orlandi and Burra 2012 §1 | Trusted dealer in place of an offline phase |
+| Challenge: the worked program wins 1, 1, 0; the control and the starter never win; nine page games replay to the same answers in the Python kit | computed | unit `the worked program wins exactly as predicted…`, fixtures; Python `test_shared_browser_python_fixtures`, `test_worked_program_wins_exactly_as_predicted`; claims `the worked Python program wins exactly as predicted — 1, 1, 0…` | brief Fact 11 | A 4-bit adder, 64-bit MACs |
+| Negative claim | computed | claims `the negative claim: Bob flips his share of s4, every check Alice makes passes…`; unit `semi-honest GMW: Bob flips s4…` | GMW 1987 §2.3; TinyOT §1 | See below |
+
+## Negative claim
+
+> GMW as built here is secure against semi-honest parties only. If Bob deviates — here he flips his share of one output wire — Alice outputs a wrong sum, and every check her side of the protocol makes passes: nothing in semi-honest GMW can notice.
+
+Fixture: exhibit 05 with its defaults — the 4-bit adder, Alice 9, Bob 5, semi-honest GMW, Bob flips his share of s4. Alice's checks: Bob's circuit hash equals hers ✓, Bob sent one bit for each of his input wires ✓, every OT point decodes and is not the identity ✓, exactly one OT choice per AND gate ✓, one bit per output wire ✓ — **EVERY CHECK PASSED — AND ALICE'S ANSWER IS WRONG**: 30 for 9 + 5, which no b from 0 to 15 explains. The claims suite recombines the output shares that crossed the wire itself.
+
+Semi-honest GMW has no check that could catch this: a flipped share is a well-formed share. The remedies are outside the protocol shown — authenticated shares (the exhibit's MAC comparison aborts on the same lie) or GMW's compiler.
