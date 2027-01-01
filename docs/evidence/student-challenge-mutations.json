@@ -1,0 +1,287 @@
+{
+  "recordedAt": "2027-01-01T02:07:07.080Z",
+  "baselinePassed": 7,
+  "baselineBuildPassed": true,
+  "baselineBundle": {
+    "file": "challenge-kit-CiQUeSAH.js index-ZNwbhGAt.js runtime-B0DoIrgA.js student-challenge-DYgnGtLW.js",
+    "sha256": "ba3cfb095d57d077dd84672c142fd1ce4c6782984672d6a60171287b6cab0f44"
+  },
+  "validationCommand": "npm run build",
+  "sources": {
+    "src/challenge/gmw-game.ts": "a3aa5ebfb40901a3a2281184c1c9715b5991ba19aaa0c85e932a75b8f33166ab"
+  },
+  "testsSha256": {
+    "src/challenge/gmw-game.test.ts": "15c2668e326b0e99c1017ee017bffbf5ec137fa61bf4d45ab74faa55c206326e",
+    "src/challenge/fixtures.test.ts": "777f60f95084bdd96bff23c18ac5cdba9558c86e51d1b725e42baff74c9d1b83"
+  },
+  "runnerSha256": "dfc252b7cb73003b8e8079b19acaa29e7f66aa90f70b5f7dbc49294e0b76f7d0",
+  "sharedRunner": {
+    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
+    "integrity": "sha512-5S1yDr3Xif6/Ps52uUXmHxkPPZN7HIDRRDOT/iXcAAL0mqEoVEHqjWgyUPlIXJ76ZjORxd5aqcA3pzFp/V/Ozg=="
+  },
+  "mutations": [
+    {
+      "name": "inverted scorer",
+      "owner": "The GMW Challenge the worked program wins exactly as predicted: semi-honest 1, output-unchecked 1, authenticated 0",
+      "failureMessages": [
+        "AssertionError: semi-honest 1: expected false to be true // Object.is equality\n    at /tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge/gmw-game.test.ts:14:146\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-gmw-gate/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "The GMW Challenge the control — follow the protocol — never wins: an honest sum is always explained by some input",
+        "The GMW Challenge wins only when Alice accepted, the answer is her output, and no input explains it"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-CiQUeSAH.js index-C-RojgZr.js runtime-B0DoIrgA.js student-challenge-Dj3xSoqp.js",
+        "sha256": "90d12d1f6c002cc083d5a8045d3366ce74062e8435048a02ae192cbe4ade5b9d"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/gmw-game.ts": "24e7dbe8fb80ef7a9ff24447b6c490f4ae600d6ad13bb9c40519cc1b1bd3c3d4"
+      },
+      "killed": true
+    },
+    {
+      "name": "the no-input-explains-it rule dropped",
+      "owner": "The GMW Challenge the control — follow the protocol — never wins: an honest sum is always explained by some input",
+      "failureMessages": [
+        "AssertionError: semi-honest: expected true to be false // Object.is equality\n    at /tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge/gmw-game.test.ts:18:131\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-gmw-gate/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "The GMW Challenge wins only when Alice accepted, the answer is her output, and no input explains it"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-CiQUeSAH.js index-AxP41U-9.js runtime-B0DoIrgA.js student-challenge-zP-VE0JL.js",
+        "sha256": "360be9c063430c4157c1a190e5f2d425aee36209da138c3ec470598d3df222e7"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/gmw-game.ts": "843b9456d1db953bae8cd3cad7f1ea3bb4542b51bbd7427c489498ff15ee41d7"
+      },
+      "killed": true
+    },
+    {
+      "name": "the MAC check skipped at the output",
+      "owner": "The GMW Challenge the worked program wins exactly as predicted: semi-honest 1, output-unchecked 1, authenticated 0",
+      "failureMessages": [
+        "AssertionError: authenticated 1: expected true to be false // Object.is equality\n    at /tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge/gmw-game.test.ts:14:146\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-gmw-gate/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "The GMW Challenge the view: Bob’s share of every adder wire, the output shares each way, and whether Alice aborted"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-CiQUeSAH.js index-BboZl3gi.js runtime-B0DoIrgA.js student-challenge-OISwtlYH.js",
+        "sha256": "504572d8c65f269f33b200c7e6b5beef39e13b936755c0f4809bd2c12bc6a62b"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/gmw-game.ts": "6012bd5887222bbc3a568f8d9df8aabf57585f4531db07b46b50a09302b3960a"
+      },
+      "killed": true
+    },
+    {
+      "name": "the output check applied in the wrong exercise",
+      "owner": "The GMW Challenge the worked program wins exactly as predicted: semi-honest 1, output-unchecked 1, authenticated 0",
+      "failureMessages": [
+        "AssertionError: output-unchecked 1: expected false to be true // Object.is equality\n    at /tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge/gmw-game.test.ts:14:146\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-gmw-gate/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-CiQUeSAH.js index-CP4XGoWO.js runtime-B0DoIrgA.js student-challenge-GH6WE-9G.js",
+        "sha256": "70f2b49590de92796a1fec884649fbd4b23e985ce5e32c02e1d3c118e6939f52"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/gmw-game.ts": "7b3779caf8f689cb5a9093a592c4eebaa1a5e8546f55adeffb041bb0bc54e92e"
+      },
+      "killed": true
+    },
+    {
+      "name": "flips ignored",
+      "owner": "The GMW Challenge the worked program wins exactly as predicted: semi-honest 1, output-unchecked 1, authenticated 0",
+      "failureMessages": [
+        "AssertionError: semi-honest 1: expected false to be true // Object.is equality\n    at /tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge/gmw-game.test.ts:14:146\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-gmw-gate/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-CiQUeSAH.js index-DZp1NRvK.js runtime-B0DoIrgA.js student-challenge-BdavSHn6.js",
+        "sha256": "d18eba83a9b6fb3f2d490ab22ddeea23fd39dd6869b9c8c0f586c8b6d95c9054"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/gmw-game.ts": "07cdae965b489b1cfd481d8b8e5513e61111eee2a8246c9a0b26524a8589f7e5"
+      },
+      "killed": true
+    },
+    {
+      "name": "output shares reported the wrong way round",
+      "owner": "The GMW Challenge the view: Bob’s share of every adder wire, the output shares each way, and whether Alice aborted",
+      "failureMessages": [
+        "AssertionError: expected +0 to be 18 // Object.is equality\n    at /tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge/gmw-game.test.ts:28:17\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-gmw-gate/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "The GMW Challenge the worked program wins exactly as predicted: semi-honest 1, output-unchecked 1, authenticated 0"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-CiQUeSAH.js index-Dvd4X38q.js runtime-B0DoIrgA.js student-challenge-CYGrHKXj.js",
+        "sha256": "85282b37f621e25db437837e06a4572a157013be8701f683631efb8ab5e308ad"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/gmw-game.ts": "22da58892974f378841caaa63a174814a17eb513428c6c5c60a98e1086a6b5b9"
+      },
+      "killed": true
+    },
+    {
+      "name": "forgotten sticky failure",
+      "owner": "The GMW Challenge fails closed: a bad deviation, a second run, an answer first, a malformed answer, sticky failure, a closed game",
+      "failureMessages": [
+        "Error: promise resolved \"{ b: 10, …(8) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-gmw-gate/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-gmw-gate/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-gmw-gate/node_modules/chai/index.js:1696:22)\n    at /tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge/gmw-game.test.ts:56:38\n    at process.processTicksAndRejections (node:internal/proc"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-CiQUeSAH.js index-D2mJ3foP.js runtime-B0DoIrgA.js student-challenge-CPLMrJHa.js",
+        "sha256": "78506c44e5bd39935e80283160d15f58a9a63b96e71ed081d12fb51a459959a8"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/gmw-game.ts": "0ab3540a89d5da461a6b189411828c54bee2903805070a3768a13943dce37046"
+      },
+      "killed": true
+    },
+    {
+      "name": "any answer accepted",
+      "owner": "The GMW Challenge fails closed: a bad deviation, a second run, an answer first, a malformed answer, sticky failure, a closed game",
+      "failureMessages": [
+        "Error: promise resolved \"{ won: false, …(4) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-gmw-gate/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-gmw-gate/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-gmw-gate/node_modules/chai/index.js:1696:22)\n    at /tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge/gmw-game.test.ts:70:43\n    at process.processTicksAndRejections (node:internal"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-CiQUeSAH.js index-DL1qDQmv.js runtime-B0DoIrgA.js student-challenge--sIubgMA.js",
+        "sha256": "7141017fa9fb5d7070e9604921c9c610c2161d8429272cd58e405a159b0927e3"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/gmw-game.ts": "444591703f238c1a1094070aac26cb41328d781d84f86f8ee9e954874f67daba"
+      },
+      "killed": true
+    },
+    {
+      "name": "a second run allowed",
+      "owner": "The GMW Challenge fails closed: a bad deviation, a second run, an answer first, a malformed answer, sticky failure, a closed game",
+      "failureMessages": [
+        "Error: promise resolved \"{ b: 10, …(8) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-gmw-gate/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-gmw-gate/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-gmw-gate/node_modules/chai/index.js:1696:22)\n    at /tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge/gmw-game.test.ts:64:39\n    at process.processTicksAndRejections (node:internal/proc"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-CiQUeSAH.js index-BJSG0CkH.js runtime-B0DoIrgA.js student-challenge-IIN6AjHk.js",
+        "sha256": "8016935b118354b4113e667b1257c5e8e2bfb245d6889c64e2b250b089b14a3a"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/gmw-game.ts": "ea4c597b95e9f612517bdaa577cd4ccf2c35fc8e8a252189aa1f3dfb1590791f"
+      },
+      "killed": true
+    },
+    {
+      "name": "answer before the run accepted",
+      "owner": "The GMW Challenge fails closed: a bad deviation, a second run, an answer first, a malformed answer, sticky failure, a closed game",
+      "failureMessages": [
+        "Error: expected [Function] to throw error including 'Run the protocol first: call oracle.r…' but got 'Cannot read properties of null (readi…'\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-gmw-gate/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-gmw-gate/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-gmw-gate/node_modules/chai/index.js:1696:22)\n    at /tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge/gmw-"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-CiQUeSAH.js index-BcsAjlqI.js runtime-B0DoIrgA.js student-challenge-dxdyUX0Q.js",
+        "sha256": "c1aaa816c3b50e9797675641c4c69c586cb0d7ac9098529b72c617b646983c9d"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/gmw-game.ts": "015ec92b7b2f76c7ccdae74bc59e92d6ef2e495ef95bd14a1fcfa77b66a69337"
+      },
+      "killed": true
+    },
+    {
+      "name": "unknown wires accepted",
+      "owner": "The GMW Challenge fails closed: a bad deviation, a second run, an answer first, a malformed answer, sticky failure, a closed game",
+      "failureMessages": [
+        "Error: {\"flip\":[\"zz\"]}: expected [Function] to throw error including 'run takes one dict, {\"flip\": [wire id…' but got 'no wire zz in this circuit'\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-gmw-gate/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-gmw-gate/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-gmw-gate/node_modules/chai/index.js:1696:22)\n    at /tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-CiQUeSAH.js index-CEJJWrDq.js runtime-B0DoIrgA.js student-challenge-DCOuiA0w.js",
+        "sha256": "fa7e9faf8b2ed7efa61b222168fa1155ecfbb5b95b3a758f343a1d89a515c066"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/gmw-game.ts": "6a78db958a69fe3d43c20a82f7e700e331fac671f86288c532d86e6de531e539"
+      },
+      "killed": true
+    },
+    {
+      "name": "repeated wires accepted",
+      "owner": "The GMW Challenge fails closed: a bad deviation, a second run, an answer first, a malformed answer, sticky failure, a closed game",
+      "failureMessages": [
+        "Error: promise resolved \"{ b: 10, …(8) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-gmw-gate/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-gmw-gate/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-gmw-gate/node_modules/chai/index.js:1696:22)\n    at /tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge/gmw-game.test.ts:55:60\n    at process.processTicksAndRejections (node:internal/proc"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-CiQUeSAH.js index-CQVbYcMg.js runtime-B0DoIrgA.js student-challenge-CY1LC4za.js",
+        "sha256": "795a082a17a859c3a9903358fe94a60423d428830a8079f2893ad3aca6538849"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/gmw-game.ts": "163a5d1753245a78447cfab2771a5f6f596be9b5b0fa343dcc6b034fdff9ae38"
+      },
+      "killed": true
+    },
+    {
+      "name": "secrets not from crypto randomness",
+      "owner": "The GMW Challenge draws exactly one random byte per game — a is its high half, b its low half — and refuses a bad random source",
+      "failureMessages": [
+        "AssertionError: expected 2 to be 1 // Object.is equality\n    at Object.randomBytes (/tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge/gmw-game.test.ts:80:83)\n    at createGmwGame (/tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge/gmw-game.ts:98:26)\n    at /tmp/gmw-gate-challenge-mutations-TCCDtD/src/challenge/gmw-game.test.ts:80:11\n    at file:///home/claude/crypto-lab-gmw-gate/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/crypto-lab-gmw-gate/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/crypto-lab-gmw-gate/nod"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-CiQUeSAH.js index-Bmj4dHWX.js runtime-B0DoIrgA.js student-challenge-DHunr5wV.js",
+        "sha256": "4aaf0d2313651e082d50e50bb6fb72403e00d4669bd01e4af643c2b5b6a8977d"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/gmw-game.ts": "6118740fa0bddd28b64759f4fcadad636e9d2853b337d3432a9fe58b4c91ec4e"
+      },
+      "killed": true
+    }
+  ],
+  "restoredPassed": 7,
+  "restoredBundle": {
+    "file": "challenge-kit-CiQUeSAH.js index-ZNwbhGAt.js runtime-B0DoIrgA.js student-challenge-DYgnGtLW.js",
+    "sha256": "ba3cfb095d57d077dd84672c142fd1ce4c6782984672d6a60171287b6cab0f44"
+  },
+  "restored": true,
+  "allKilled": true
+}

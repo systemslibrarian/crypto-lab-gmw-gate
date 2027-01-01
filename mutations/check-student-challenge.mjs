@@ -15,9 +15,9 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const temporary = mkdtempSync(join(tmpdir(), 'secure-aggregation-challenge-mutations-'));
-const CHALLENGE = "src/challenge/agg-game.ts";
-const TESTS = ["src/challenge/agg-game.test.ts", "src/challenge/fixtures.test.ts"];
+const temporary = mkdtempSync(join(tmpdir(), 'gmw-gate-challenge-mutations-'));
+const CHALLENGE = "src/challenge/gmw-game.ts";
+const TESTS = ["src/challenge/gmw-game.test.ts", "src/challenge/fixtures.test.ts"];
 const digest = (text) => createHash('sha256').update(text).digest('hex');
 // The game ships in the lazily loaded Challenge chunk, so the production build is
 // fingerprinted over every script asset, not the index entry alone.
@@ -33,33 +33,35 @@ const lockedRunner = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'u
 
 /** Each mutation names the test title that must fail with an assertion. */
 const owners = {
-  "inverted scorer": "the worked program wins exactly as predicted: single-mask 1, double-mask 0, two-rounds 1, fixed-cohort 0",
-  "a second round always allowed": "fails closed: a bad drop list, too many rounds, a changed cohort, an answer first, a malformed answer, sticky failure",
-  "self mask switched off": "the worked program wins exactly as predicted: single-mask 1, double-mask 0, two-rounds 1, fixed-cohort 0",
-  "cohort never fixed": "fails closed: a bad drop list, too many rounds, a changed cohort, an answer first, a malformed answer, sticky failure",
-  "late messages withheld": "the view: every masked input, rebuilt masks only for claimed dropouts and self masks only for the rest, and the true sum",
-  "self masks shown for claimed dropouts": "the view: every masked input, rebuilt masks only for claimed dropouts and self masks only for the rest, and the true sum",
-  "too many dropouts accepted": "fails closed: a bad drop list, too many rounds, a changed cohort, an answer first, a malformed answer, sticky failure",
-  "duplicate dropouts accepted": "fails closed: a bad drop list, too many rounds, a changed cohort, an answer first, a malformed answer, sticky failure",
-  "forgotten sticky failure": "fails closed: a bad drop list, too many rounds, a changed cohort, an answer first, a malformed answer, sticky failure",
-  "any answer accepted": "fails closed: a bad drop list, too many rounds, a changed cohort, an answer first, a malformed answer, sticky failure",
-  "answer before a round accepted": "fails closed: a bad drop list, too many rounds, a changed cohort, an answer first, a malformed answer, sticky failure",
-  "secrets not from crypto randomness": "draws exactly 16 random bytes per game, two per user, and refuses a bad random source",
+  "inverted scorer": "the worked program wins exactly as predicted: semi-honest 1, output-unchecked 1, authenticated 0",
+  "the no-input-explains-it rule dropped": "the control — follow the protocol — never wins: an honest sum is always explained by some input",
+  "the MAC check skipped at the output": "the worked program wins exactly as predicted: semi-honest 1, output-unchecked 1, authenticated 0",
+  "the output check applied in the wrong exercise": "the worked program wins exactly as predicted: semi-honest 1, output-unchecked 1, authenticated 0",
+  "flips ignored": "the worked program wins exactly as predicted: semi-honest 1, output-unchecked 1, authenticated 0",
+  "output shares reported the wrong way round": "the view: Bob’s share of every adder wire, the output shares each way, and whether Alice aborted",
+  "forgotten sticky failure": "fails closed: a bad deviation, a second run, an answer first, a malformed answer, sticky failure, a closed game",
+  "any answer accepted": "fails closed: a bad deviation, a second run, an answer first, a malformed answer, sticky failure, a closed game",
+  "a second run allowed": "fails closed: a bad deviation, a second run, an answer first, a malformed answer, sticky failure, a closed game",
+  "answer before the run accepted": "fails closed: a bad deviation, a second run, an answer first, a malformed answer, sticky failure, a closed game",
+  "unknown wires accepted": "fails closed: a bad deviation, a second run, an answer first, a malformed answer, sticky failure, a closed game",
+  "repeated wires accepted": "fails closed: a bad deviation, a second run, an answer first, a malformed answer, sticky failure, a closed game",
+  "secrets not from crypto randomness": "draws exactly one random byte per game — a is its high half, b its low half — and refuses a bad random source",
 };
 
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
 const mutations = [
-  ["inverted scorer", [[CHALLENGE, "const won = a.x0 === inputs[0];", "const won = a.x0 !== inputs[0];"]]],
-  ["a second round always allowed", [[CHALLENGE, "if (claims.length >= ex.rounds) throw new RangeError(ROUNDS_MESSAGE);", "if (claims.length >= ex.rounds + 1) throw new RangeError(ROUNDS_MESSAGE);"]]],
-  ["self mask switched off", [[CHALLENGE, "const view = await playRound(inputs, ex.selfMask, dropped);", "const view = await playRound(inputs, ex.selfMask && ex.rounds > 1, dropped);"]]],
-  ["cohort never fixed", [[CHALLENGE, "if (ex.fixedCohort && claims.length > 0 && claims[0].join() !== dropped.join())", "if (ex.fixedCohort && claims.length > 9 && claims[0].join() !== dropped.join())"]]],
-  ["late messages withheld", [[CHALLENGE, "    masked[String(u)] = y[0];\n", "    if (!dropped.includes(u)) masked[String(u)] = y[0];\n"]]],
-  ["self masks shown for claimed dropouts", [[CHALLENGE, "  for (const [u, seed] of agg.selfSeeds) selfMasks[String(u)] = prg(seed, 1)[0];", "  for (const [u, seed] of agg.selfSeeds) selfMasks[String(u)] = prg(seed, 1)[0];\n  for (const u of dropped) if (selfMask) selfMasks[String(u)] = 0;"]]],
-  ["too many dropouts accepted", [[CHALLENGE, "Array.isArray(v) && v.length <= MAX_DROPPED &&", "Array.isArray(v) && v.length <= MAX_DROPPED + 1 &&"]]],
-  ["duplicate dropouts accepted", [[CHALLENGE, " && new Set(v).size === v.length;", " && new Set(v).size > 0 || (Array.isArray(v) && v.length === 0);"]]],
+  ["inverted scorer", [[CHALLENGE, "const won = !r.aborted && r.aliceOutput !== null && ans.s === r.aliceOutput && unexplained(a, r.aliceOutput);", "const won = !(!r.aborted && r.aliceOutput !== null && ans.s === r.aliceOutput && unexplained(a, r.aliceOutput));"]]],
+  ["the no-input-explains-it rule dropped", [[CHALLENGE, " && ans.s === r.aliceOutput && unexplained(a, r.aliceOutput);", " && ans.s === r.aliceOutput;"]]],
+  ["the MAC check skipped at the output", [[CHALLENGE, "tag: dev.tag, checkOutput: ex.checkOutput });", "tag: dev.tag, checkOutput: false });"]]],
+  ["the output check applied in the wrong exercise", [[CHALLENGE, "'output-unchecked': { macs: true, checkOutput: false,", "'output-unchecked': { macs: true, checkOutput: true,"]]],
+  ["flips ignored", [[CHALLENGE, "const r = runGmw('add4', a, b, { mode: 'ot', flips: dev.flip });", "const r = runGmw('add4', a, b, { mode: 'ot', flips: [] });"]]],
+  ["output shares reported the wrong way round", [[CHALLENGE, "sentOutputShares: r.aborted ? null : outs('B')", "sentOutputShares: r.aborted ? null : outs('A')"]]],
   ["forgotten sticky failure", [[CHALLENGE, "    if (failure) throw failure;\n    if (closed)", "    if (closed)"]]],
-  ["any answer accepted", [[CHALLENGE, "if (!(typeof x0 === 'number' && Number.isInteger(x0) && x0 >= 0 && x0 < R)) return fail(new TypeError(RETURN_MESSAGE));", "if (!(typeof x0 === 'number')) return fail(new TypeError(RETURN_MESSAGE));"]]],
-  ["answer before a round accepted", [[CHALLENGE, "if (claims.length === 0) return fail(new Error(FIRST_MESSAGE));", "if (claims.length < 0) return fail(new Error(FIRST_MESSAGE));"]]],
+  ["any answer accepted", [[CHALLENGE, "if (!(typeof s === 'number' && Number.isInteger(s) && s >= 0 && s <= 31)) return fail(new TypeError(RETURN_MESSAGE));", "if (!(typeof s === 'number')) return fail(new TypeError(RETURN_MESSAGE));"]]],
+  ["a second run allowed", [[CHALLENGE, "if (ran !== null) throw new RangeError(ROUNDS_MESSAGE);", "if (ran !== null && transcript.length > 1) throw new RangeError(ROUNDS_MESSAGE);"]]],
+  ["answer before the run accepted", [[CHALLENGE, "if (ran === null) return fail(new Error(FIRST_MESSAGE));", "if (ran === null && transcript.length < 0) return fail(new Error(FIRST_MESSAGE));"]]],
+  ["unknown wires accepted", [[CHALLENGE, "flip.every((w) => typeof w === 'string' && WIRES.includes(w))", "flip.every((w) => typeof w === 'string')"]]],
+  ["repeated wires accepted", [[CHALLENGE, " || new Set(flip).size !== flip.length) throw new TypeError(RUN_MESSAGE);", " || false) throw new TypeError(RUN_MESSAGE);"]]],
   ["secrets not from crypto randomness", [[CHALLENGE, "const bytes = platform.randomBytes(GAME_BYTES);", "const bytes = platform.randomBytes(GAME_BYTES + 1).slice(0, GAME_BYTES);"]]],
 ];
 
